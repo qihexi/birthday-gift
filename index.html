@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="zh">
 <head>
@@ -1192,9 +1194,334 @@
   #jump-game-screen .pair {
     top: 60% !important; /* 把方块稍微往下挪一点点，离开顶部区域 */
   }
+
+  /* ==================== 全局 emoji 尺寸护栏（所有新游戏共用） ==================== */
+  /* 约定：任何用表情符号当图形元素的节点都必须带 class="efix"。
+     没有尺寸约束的 emoji 会被浏览器按默认字号渲染成占满屏幕的大块，
+     这条护栏防止"一个大圆球挡住整屏"的事故再发生。 */
+  .efix {
+    display: inline-block;
+    line-height: 1;
+    text-align: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  /* ==================== 音游小狗 专属样式 ==================== */
+  #rhythm-game-screen {
+    position: fixed; inset: 0; z-index: 12000;
+    background: linear-gradient(180deg, #ffe4ec 0%, #f3e8ff 55%, #e3f2fd 100%);
+    overflow: hidden;
+  }
+  #rhythm-game-screen * { box-sizing: border-box; }
+
+  #rhythm-hud {
+    position: absolute; top: 0; left: 0; right: 0; height: 86px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; z-index: 20;
+  }
+  #rhythm-hud .rhythm-hud-item {
+    background: rgba(255,255,255,.75); border: 2px solid #ffb6c1;
+    border-radius: 16px; padding: 6px 14px; font-size: 15px; color: #d81b60;
+    font-weight: bold; box-shadow: 0 3px 8px rgba(216,27,96,.12);
+  }
+  #rhythm-exit {
+    position: absolute; top: 80px; left: 16px; z-index: 30;
+    background: rgba(255,255,255,.8); border: 2px solid #ffb6c1;
+    border-radius: 20px; padding: 6px 16px; font-size: 14px; color: #d81b60;
+    cursor: pointer; font-weight: bold;
+  }
+  #rhythm-exit:active { transform: scale(.96); }
+
+  #rhythm-progress {
+    position: absolute; top: 62px; left: 18px; right: 18px; height: 8px;
+    background: rgba(255,255,255,.6); border-radius: 8px; overflow: hidden; z-index: 20;
+  }
+  #rhythm-progress-fill {
+    height: 100%; width: 0%; border-radius: 8px;
+    background: linear-gradient(90deg, #ff8fab, #b388ff);
+  }
+
+  #rhythm-track { position: absolute; inset: 0; z-index: 10; }
+  .rhythm-lane {
+    position: absolute; top: 0; bottom: 0; width: 28%;
+    background: rgba(255,255,255,.28);
+    border-left: 1px dashed rgba(216,27,96,.18);
+    border-right: 1px dashed rgba(216,27,96,.18);
+  }
+
+  /* 判定线 + 小狗：尺寸全部写死 */
+  #rhythm-line {
+    position: absolute; left: 6%; right: 6%; height: 6px; border-radius: 6px;
+    background: linear-gradient(90deg, rgba(255,143,175,0), #ff5f8d, rgba(255,143,175,0));
+    box-shadow: 0 0 16px rgba(255,95,141,.6); z-index: 12;
+  }
+  #rhythm-dog {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 52px; height: 52px; max-width: 52px; max-height: 52px;
+    font-size: 44px; line-height: 52px; text-align: center; overflow: hidden;
+    z-index: 14;
+  }
+  #rhythm-dog.hit { animation: rhythmDogHit .22s ease; }
+  #rhythm-dog.sad { animation: rhythmDogSad .35s ease; }
+  @keyframes rhythmDogHit {
+    0% { transform: translateX(-50%) scale(1); }
+    40% { transform: translateX(-50%) scale(1.28) translateY(-6px); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+  @keyframes rhythmDogSad {
+    0%,100% { transform: translateX(-50%) rotate(0deg); }
+    30% { transform: translateX(-50%) rotate(-16deg); }
+    60% { transform: translateX(-50%) rotate(10deg); }
+  }
+
+  /* 音符：尺寸全部写死 */
+  .rhythm-note {
+    position: absolute; width: 46px; height: 46px; max-width: 46px; max-height: 46px;
+    font-size: 34px; line-height: 46px; text-align: center; overflow: hidden;
+    will-change: transform; z-index: 13; pointer-events: none;
+  }
+
+  #rhythm-combo {
+    position: absolute; left: 50%; top: 30%; transform: translate(-50%,-50%);
+    font-size: 42px; font-weight: bold; color: #ff4d79; z-index: 15;
+    text-shadow: 0 2px 0 #fff, 0 0 18px rgba(255,77,121,.35);
+    opacity: 0; pointer-events: none; white-space: nowrap;
+  }
+  #rhythm-combo.pop { animation: rhythmComboPop .28s ease; }
+  @keyframes rhythmComboPop {
+    0% { opacity: 1; transform: translate(-50%,-50%) scale(1.6); }
+    60% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
+    100% { opacity: .92; transform: translate(-50%,-50%) scale(1); }
+  }
+
+  .rhythm-judge {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-size: 26px; font-weight: bold; z-index: 16; pointer-events: none;
+    animation: rhythmJudge .45s ease forwards; white-space: nowrap;
+  }
+  @keyframes rhythmJudge {
+    0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.8); }
+    25% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.12); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-26px) scale(1); }
+  }
+  .rhythm-float {
+    position: absolute; font-size: 18px; font-weight: bold; color: #7b1fa2;
+    z-index: 16; pointer-events: none; animation: rhythmFloat .6s ease forwards;
+  }
+  @keyframes rhythmFloat {
+    0% { opacity: 0; transform: translateY(0); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-40px); }
+  }
+  #rhythm-count {
+    position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
+    font-size: 70px; font-weight: bold; color: #ff4d79; z-index: 40;
+    text-shadow: 0 3px 0 #fff; opacity: 0; pointer-events: none;
+  }
+  #rhythm-count.show { animation: rhythmCount .8s ease forwards; }
+  @keyframes rhythmCount {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(2.2); }
+    35% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(.8); }
+  }
+  #rhythm-hint {
+    position: absolute; left: 0; right: 0; top: 56%; text-align: center;
+    font-size: 15px; color: #ad6b8a; z-index: 15; pointer-events: none;
+  }
+
+  #rhythm-result {
+    position: absolute; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; background: rgba(60,20,40,.35);
+  }
+  #rhythm-result.show { display: flex; }
+  .rhythm-ticket {
+    width: 84vw; max-width: 330px; background: #fffafc; border-radius: 18px;
+    border: 3px dashed #ff8fab; padding: 22px 20px; text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22);
+  }
+  .rhythm-ticket h3 { margin: 0 0 4px; color: #d81b60; font-size: 17px; }
+  #rhythm-grade { font-size: 70px; font-weight: bold; line-height: 1.1; color: #ff4d79;
+    text-shadow: 0 3px 0 #ffe4ec; }
+  #rhythm-grade-sub { font-size: 14px; color: #b0637f; margin-bottom: 12px; }
+  #rhythm-detail { font-size: 13px; color: #7a5a68; line-height: 1.9; margin-bottom: 14px; }
+  #rhythm-detail b { color: #d81b60; }
+  #rhythm-reward {
+    background: #fff3c4; border-radius: 12px; padding: 10px; font-size: 16px;
+    font-weight: bold; color: #c77800; margin-bottom: 16px;
+  }
+  .rhythm-btn-row { display: flex; gap: 10px; }
+  .rhythm-btn {
+    flex: 1; border: none; border-radius: 14px; padding: 12px 0; font-size: 15px;
+    font-weight: bold; cursor: pointer;
+  }
+  #rhythm-again { background: #ff8fab; color: #fff; }
+  #rhythm-back { background: #f0e2e7; color: #8a6070; }
+  .rhythm-btn:active { transform: scale(.97); }
+
+  /* 大厅多了第四张卡片：列表可滚动，手机上不会被挤出屏幕 */
+  .game-list { max-height: 56vh; overflow-y: auto; }
 </style>
+
+  <!-- ==================== HUD 冲突修复（请勿删除） ====================
+       病根：赛跑的 .hud 深蓝色药丸规则与跳一跳的底部 .hud 规则都是全局裸类名，
+       互相污染——HUD 同时拿到 top:9px 与 bottom:26px，被拉成 360x834 的深墨蓝大药丸，
+       把接金币（以及赛跑）的画面整个盖住。跳一跳当年是靠局部 !important 补丁救的，
+       其它游戏没补，所以黑块换了个游戏又出现。这里从根上收口：HUD 一律不纵向拉伸，
+       接金币与赛跑恢复成紧凑的顶部药丸。 -->
+  <style id="hud-conflict-fix">
+    .hud { bottom: auto !important; height: auto !important; }
+    #catch-game-screen .hud,
+    #race-game-screen .hud {
+      top: max(10px, env(safe-area-inset-top)) !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      width: max-content !important;
+      max-width: 94vw !important;
+      height: auto !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 9px !important;
+      padding: 7px 20px !important;
+      border-radius: 999px !important;
+      background: #12384F !important;
+      box-shadow: 0 5px 0 rgba(8,38,55,.28), inset 0 -2px 0 rgba(255,255,255,.14) !important;
+      pointer-events: none !important;
+      z-index: 60 !important;
+    }
+    #catch-game-screen .hud .time, #race-game-screen .hud .time { white-space: nowrap; }
+    /* 同类病：接金币的放弃按钮内联写了 top，却又继承 .quit 的 bottom:10px，
+       上下同时定位被拉成一根通顶白条。这里断掉继承的 bottom。 */
+    #btn-exit-catch {
+      height: auto !important;
+      white-space: nowrap !important;
+      top: auto !important;
+      right: auto !important;
+      left: 15px !important;
+      bottom: max(15px, env(safe-area-inset-bottom)) !important;
+    }
+
+    /* ===== 猪猪背包 · 炼金台（本段自带完整样式，勿删） ===== */
+    #alchemy-modal { position: fixed; inset: 0; background: rgba(70,25,45,0.5); display: none; align-items: center; justify-content: center; z-index: 2600; padding: 12px; }
+    #alchemy-modal.active { display: flex; }
+    #alchemy-modal .alch-box { width: min(94vw, 400px); height: auto; max-height: min(84vh, 620px); background: linear-gradient(180deg,#fff8fc 0%,#ffedf4 100%); border: 3px solid #ffc0cb; border-radius: 22px; box-shadow: 0 14px 40px rgba(0,0,0,0.28); display: flex; flex-direction: column; overflow: hidden; }
+    #alchemy-modal .alch-tabs { display: flex; gap: 5px; padding: 10px 10px 0; flex: 0 0 auto; }
+    #alchemy-modal .alch-tab { flex: 1; text-align: center; padding: 8px 2px; border-radius: 12px 12px 0 0; background: #ffe1ec; color: #b0627f; font-weight: bold; font-size: 12.5px; cursor: pointer; border: 2px solid transparent; }
+    #alchemy-modal .alch-tab.on { background: #fff; color: #d15b5b; border-color: #ffc0cb; }
+    #alchemy-modal .alch-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+    #alchemy-modal .alch-pane { display: none; }
+    #alchemy-modal .alch-pane.on { display: block; }
+    #alchemy-modal .alch-close { flex: 0 0 auto; margin: 0 12px 12px; padding: 10px; border: none; border-radius: 14px; background: #ffd9e4; color: #a94b66; font-weight: bold; font-size: 14px; cursor: pointer; }
+    #alchemy-modal .alch-title { font-size: 15px; font-weight: bold; color: #d15b5b; margin: 2px 0 8px; }
+    #alchemy-modal .alch-note { font-size: 11.5px; color: #b5869a; line-height: 1.6; background: #fff; border: 1px dashed #f3b7c9; border-radius: 10px; padding: 7px 9px; margin-bottom: 10px; }
+    /* 坩埚 */
+    #alchemy-modal .alch-potwrap { display: flex; flex-direction: column; align-items: center; padding-bottom: 2px; }
+    #alchemy-modal .alch-slots { display: flex; gap: 8px; margin-bottom: 6px; }
+    #alchemy-modal .alch-slot { width: 62px; height: 62px; background: #fff; border: 2px dashed #f0a8bd; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    #alchemy-modal .alch-slot.empty { border-style: dashed; opacity: .75; }
+    #alchemy-modal .alch-pot { position: relative; width: 158px; height: 88px; background: linear-gradient(180deg,#ffd3e2 0%,#ff9dbe 100%); border: 3px solid #f06292; border-radius: 12px 12px 62px 62px; overflow: hidden; }
+    #alchemy-modal .alch-pot::before { content: ''; position: absolute; left: -6px; right: -6px; top: -3px; height: 12px; background: #f06292; border-radius: 6px; }
+    #alchemy-modal .alch-bub { position: absolute; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.8); animation: alchBub 2.2s infinite ease-in; }
+    #alchemy-modal .alch-bub.b2 { left: 62px; width: 14px; height: 14px; animation-delay: .5s; }
+    #alchemy-modal .alch-bub.b1 { left: 26px; }
+    #alchemy-modal .alch-bub.b3 { left: 104px; width: 8px; height: 8px; animation-delay: 1.1s; }
+    #alchemy-modal .alch-pot-out { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; width: 100%; height: 100%; overflow: hidden; }
+    @keyframes alchBub { 0% { transform: translateY(0); opacity: .2; } 60% { opacity: .9; } 100% { transform: translateY(-56px); opacity: 0; } }
+    #alchemy-modal .alch-pot.boom { animation: alchBoom .45s 2; background: linear-gradient(180deg,#9aa0a6 0%,#4b5158 100%) !important; border-color:#3b4148 !important; }
+    #alchemy-modal .alch-pot.win { animation: alchWin .5s 3; }
+    @keyframes alchBoom { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
+    @keyframes alchWin { 0%,100% { transform: scale(1) } 50% { transform: scale(1.08) } }
+    #alchemy-modal .alch-btns { display: flex; gap: 8px; margin: 10px 0 4px; }
+    #alchemy-modal .alch-go { flex: 2; padding: 11px; border: none; border-radius: 14px; background: linear-gradient(135deg,#ff8fb0,#ff6b95); color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(255,107,149,.35); }
+    #alchemy-modal .alch-clear { flex: 1; padding: 11px; border: none; border-radius: 14px; background: #fff; border: 2px solid #f6bccd; color: #b0627f; font-weight: bold; font-size: 13px; cursor: pointer; }
+    #alchemy-modal .alch-fail { min-height: 34px; font-size: 12px; color: #8d6478; text-align: center; line-height: 1.5; }
+    /* 背包格子 */
+    #alchemy-modal .alch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    #alchemy-modal .alch-cell { position: relative; background: #fff; border: 2px solid #f8cede; border-radius: 14px; padding: 6px 2px 4px; text-align: center; cursor: pointer; }
+    #alchemy-modal .alch-cell.sel { border-color: #ff6b95; box-shadow: 0 0 0 2px rgba(255,107,149,.2); }
+    #alchemy-modal .alch-cell .alch-ie { display: block; width: 30px; height: 30px; margin: 0 auto; font-size: 26px; line-height: 30px; overflow: hidden; }
+    #alchemy-modal .alch-cell .alch-in { display: block; font-size: 10px; color: #96697c; line-height: 1.25; margin-top: 3px; word-break: break-all; }
+    #alchemy-modal .alch-cell .alch-ct { position: absolute; right: 3px; top: 2px; min-width: 16px; height: 16px; padding: 0 3px; background: #ff6b95; color: #fff; border-radius: 9px; font-size: 10px; line-height: 16px; }
+    #alchemy-modal .alch-cell.is-product { background: #fff7e6; border-color: #ffd98a; }
+    #alchemy-modal .alch-empty { font-size: 12.5px; color: #b5869a; text-align: center; padding: 18px 6px; line-height: 1.6; }
+    /* 详情条 */
+    #alch-detail { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); width: min(94vw, 400px); background: #fff; border: 3px solid #ffc0cb; border-radius: 16px; padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,.3); z-index: 2700; display: none; }
+    #alch-detail.on { display: block; }
+    #alch-detail .dt-name { font-size: 14px; font-weight: bold; color: #d15b5b; }
+    #alch-detail .dt-desc { font-size: 11.5px; color: #7a5566; line-height: 1.55; margin: 4px 0 8px; }
+    #alch-detail .dt-btns { display: flex; gap: 6px; }
+    #alch-detail .dt-btn { flex: 1; padding: 9px 4px; border: none; border-radius: 11px; font-size: 12.5px; font-weight: bold; cursor: pointer; background: #ffd9e4; color: #a94b66; }
+    #alch-detail .dt-btn.gold { background: linear-gradient(135deg,#ffd76a,#ffb64a); color: #7a4b00; }
+    #alch-detail .dt-btn.gray { background: #eee; color: #777; }
+    /* 手册 */
+    #alchemy-modal .alch-book-row { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #f4cadb; border-radius: 12px; padding: 8px 10px; margin-bottom: 7px; font-size: 12px; color: #7a5566; }
+    #alchemy-modal .alch-book-row .bk-e { font-size: 20px; line-height: 22px; width: 22px; height: 22px; overflow: hidden; }
+    /* 弹幕层 */
+    #alch-barrage-layer { position: fixed; inset: 0; z-index: 3000; pointer-events: none; overflow: hidden; }
+    #alch-barrage-layer .bar { position: absolute; left: 105%; white-space: nowrap; font-weight: bold; color: #fff; background: rgba(225,72,116,.92); padding: 5px 14px; border-radius: 16px; font-size: 14px; animation: alchSlide linear forwards; }
+    @keyframes alchSlide { from { left: 105%; } to { left: -85%; } }
+    /* 主页效果件 */
+    .alch-clown-e { position: absolute; width: 26px; height: 26px; font-size: 24px; line-height: 26px; overflow: hidden; z-index: 8; pointer-events: none; }
+    #alch-clown-wig { top: -4px; left: 50%; margin-left: -13px; }
+    #alch-clown-shoe { bottom: -2px; right: -2px; }
+    #alch-frame { position: absolute; width: 50px; min-width: 50px; height: 56px; padding: 2px; background: #fff; border: 2px solid #f0a8bd; box-shadow: 0 4px 10px rgba(0,0,0,.2); font-size: 9px; color: #b0627f; text-align: center; line-height: 1.1; z-index: 5; }
+    #alch-frame .fr-e { display: block; width: 40px; height: 24px; font-size: 20px; line-height: 24px; overflow: hidden; }
+    #alchemy-terminal-icon { background: #eef7ff !important; border-color: #b3d9fc !important; }
+  </style>
 </head>
 <body>
+
+  <!-- ====== 猪猪背包 · 炼金台 ====== -->
+  <div id="alchemy-modal">
+    <div class="alch-box">
+      <div class="alch-tabs">
+        <div class="alch-tab on" data-pane="pot">⚗️ 合成台</div>
+        <div class="alch-tab" data-pane="bag">🎒 背包</div>
+        <div class="alch-tab" data-pane="book">📖 手册</div>
+      </div>
+      <div class="alch-body">
+        <div class="alch-pane on" id="alch-pane-pot">
+          <div class="alch-potwrap">
+            <div class="alch-slots">
+              <div class="alch-slot empty" data-slot="0"></div>
+              <div class="alch-slot empty" data-slot="1"></div>
+              <div class="alch-slot empty" data-slot="2"></div>
+            </div>
+            <div class="alch-pot" id="alch-pot">
+              <span class="alch-bub b1"></span><span class="alch-bub b2"></span><span class="alch-bub b3"></span>
+              <div class="alch-pot-out" id="alch-pot-out"></div>
+            </div>
+            <div class="alch-btns">
+              <button class="alch-go" id="alch-go">开炼！</button>
+              <button class="alch-clear" id="alch-clear">倒掉</button>
+            </div>
+            <div class="alch-fail" id="alch-fail"></div>
+          </div>
+          <div class="alch-note">配方全靠自己试，神不给提示，也不告诉你差哪一样。<br>试出来了会自动记进「手册」。失败了东西不会少，放心乱来。</div>
+          <div class="alch-title">从背包里挑东西丢进去</div>
+          <div class="alch-grid" id="alch-pot-bag"></div>
+        </div>
+        <div class="alch-pane" id="alch-pane-bag">
+          <div class="alch-note">盲盒抽到的东西都存放在这里。同一种会自动叠在一起。</div>
+          <div class="alch-grid" id="alch-bag-grid"></div>
+        </div>
+        <div class="alch-pane" id="alch-pane-book">
+          <div class="alch-note" id="alch-book-note"></div>
+          <div id="alch-book-list"></div>
+        </div>
+      </div>
+      <button class="alch-close" id="alch-close">放回背包</button>
+    </div>
+  </div>
+  <div id="alch-detail">
+    <div class="dt-name" id="alch-dt-name"></div>
+    <div class="dt-desc" id="alch-dt-desc"></div>
+    <div class="dt-btns" id="alch-dt-btns"></div>
+  </div>
   <!-- ====== 生日微电影 ====== -->
   <div id="birthday-overlay" class="birthday-overlay">
     <div id="stage-my-blessing" class="intro-stage active">
@@ -1365,6 +1692,9 @@
     </div>
     <div id="game-hall-icon" class="game-hall-icon" role="button" tabindex="0" title="游戏大厅" aria-label="打开游戏大厅">🎮</div>
     <div id="box-icon" class="game-hall-icon" role="button" tabindex="0" title="猪猪盲盒" aria-label="打开猪猪盲盒" style="background: #fff0f5; border-color: #ffc0cb;">🎁</div>
+    <div id="bag-icon" class="game-hall-icon" role="button" tabindex="0" title="猪猪背包 · 炼金台" aria-label="打开猪猪背包与炼金台" style="background: #f3f0ff; border-color: #cdbdf5;">🎒
+      <span id="bag-badge" style="display:none; position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; padding:0 3px; background:#ff6b95; color:#fff; border-radius:9px; font-size:10px; line-height:16px; text-align:center;">0</span>
+    </div>
     <div id="shop-icon" class="game-hall-icon" role="button" tabindex="0" title="爱豆小卖部" aria-label="打开爱豆小卖部" style="background: #fff8e1; border-color: #ffe082;">🍖</div>
   </div>
 
@@ -1405,6 +1735,13 @@
           <div class="game-info">
             <h3>猪猪接金币</h3>
             <p>入场费：50 猪猪币</p>
+          </div>
+        </div>
+        <div class="game-item active" id="btn-start-rhythm">
+          <div class="game-icon">🎵</div>
+          <div class="game-info">
+            <h3>音游小狗</h3>
+            <p>入场费：30 猪猪币</p>
           </div>
         </div>
       </div>
@@ -1545,6 +1882,43 @@
       ✕ 放弃
     </button>
   </div>
+  <!-- ==================== 音游小狗 ==================== -->
+  <div id="rhythm-game-screen" style="display: none;">
+    <div id="rhythm-hud">
+      <div class="rhythm-hud-item">分数：<span id="rhythm-score">0</span></div>
+      <div class="rhythm-hud-item">连击：<span id="rhythm-combo-top">0</span></div>
+    </div>
+    <div id="rhythm-progress"><div id="rhythm-progress-fill"></div></div>
+    <button id="rhythm-exit">放弃</button>
+
+    <div id="rhythm-track">
+      <div class="rhythm-lane" style="left: 8%;"></div>
+      <div class="rhythm-lane" style="left: 36%;"></div>
+      <div class="rhythm-lane" style="left: 64%;"></div>
+      <div id="rhythm-line"></div>
+      <div id="rhythm-dog" class="efix">🐶</div>
+      <div id="rhythm-combo"></div>
+      <div id="rhythm-count"></div>
+      <div id="rhythm-hint">音符落到线上时，点一下屏幕任意位置</div>
+    </div>
+
+    <div id="rhythm-result">
+      <div class="rhythm-ticket">
+        <h3>演出结束</h3>
+        <div id="rhythm-grade">S</div>
+        <div id="rhythm-grade-sub"></div>
+        <div id="rhythm-detail"></div>
+        <div id="rhythm-reward"></div>
+        <div class="rhythm-btn-row">
+          <button id="rhythm-again" class="rhythm-btn">再来一局（30币）</button>
+          <button id="rhythm-back" class="rhythm-btn">回到小窝</button>
+        </div>
+      </div>
+    </div>
+
+    <audio id="rhythm-audio" src="song.mp3" preload="auto"></audio>
+  </div>
+
     <!-- 跳一跳游戏画面 -->
      <!-- 猪猪跳一跳游戏画面（高定版） -->
   <div id="jump-game-screen" style="display: none; position: fixed; inset: 0; z-index: 9999; overflow: hidden;">
@@ -1615,7 +1989,8 @@
       <button id="btn-exit-jump" style="position: absolute; top: 20px; right: 20px; z-index: 999; background: rgba(255,255,255,0.9); border: 2px solid #ffb6c1; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; color: #d15b5b; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer;">✕ 退出</button>
     </div>
   </div>
-  <script>
+  
+<script>
     // ==================== 基础元素 ====================
     // ==================== 通用小工具 ====================
     const safePlay = (audio) => {
@@ -2585,9 +2960,9 @@
         }
       }
       
-      if (userData.coins < 20) return;
+      if (userData.coins < alchemyEntryCost(20)) return;
 
-      userData.coins -= 20;
+      userData.coins -= alchemyEntryCost(20);
       updateCoinDisplay();
       gameHallModal.classList.remove('active');
       startRace();
@@ -2702,16 +3077,35 @@
       // 奖品池
             // 奖品池（加入了新梗，调低了暴富概率）
       const boxPrizes = [
-        { text: "抽到了欧巴的飞吻 💋（并并没有什么用）", type: "text" },
-        { text: "抽到了过期的辣条 🥓，吃完拉肚子扣了 10 币", type: "minus", value: 10 },
-        { text: "王雨婷爸爸的欠条 📝（没啥用，纯纯的废纸）", type: "text" },
+        // 纯搞笑文字（不进背包）
         { text: "恭喜你抽到了这个 因为啥都没有", type: "text" },
         { text: "森森森森 本来有奖的 被我偷走了呀", type: "text" },
         { text: "“今天也很想你” 💌", type: "text" },
         { text: "“你是我的特等奖” 💖", type: "text" },
-        { text: "抽到了中华掉的假发 👨‍🦲（？）", type: "text" },
+        { text: "抽到一团空气，神说这个先欠着", type: "text" },
+        { text: "抽到了神的敷衍，它说下次一定给好的", type: "text" },
+        // 倒霉事件
+        { text: "抽到了过期的辣条 🥓，吃完拉肚子扣了 10 币", type: "minus", value: 10 },
+        { text: "抽到一双滑冰鞋，结果摔了一跤，倒扣 20 币！🤕", type: "minus", value: 20 },
+        { text: "抽到一张“谢谢惠顾”，背面写着：运费到付，倒扣 15 币", type: "minus", value: 15 },
+        // 直接给币
         { text: "恭喜获得 50 猪猪币！🤑（小赚一笔）", type: "coin", value: 50 },
-        { text: "抽到一双滑冰鞋，结果摔了一跤，倒扣 20 币！🤕", type: "minus", value: 20 }
+        // 会进背包的合成材料（emoji 与描述由炼金系统提供）
+        { text: "过期的辣条", type: "item", item: "latiao" },
+        { text: "红伞伞白杆杆", type: "item", item: "mushroom" },
+        { text: "练功券", type: "item", item: "money" },
+        { text: "王雨婷爸爸的欠条", type: "item", item: "note" },
+        { text: "中华掉的假发", type: "item", item: "wig" },
+        { text: "单只袜子", type: "item", item: "sock" },
+        { text: "装着欧巴飞吻的空瓶", type: "item", item: "kiss" },
+        { text: "断掉的荧光棒", type: "item", item: "stick" },
+        { text: "泡面叉子", type: "item", item: "fork" },
+        { text: "半块橡皮", type: "item", item: "eraser" },
+        { text: "一只拖鞋", type: "item", item: "slipper" },
+        { text: "枯萎的小花", type: "item", item: "flower" },
+        { text: "过期门票", type: "item", item: "ticket" },
+        { text: "一块砖", type: "item", item: "brick" },
+        { text: "神写到一半的烂代码", type: "item", item: "code" }
       ];
 
       // 打开盲盒
@@ -2746,39 +3140,53 @@
 
         setTimeout(() => {
           boxDisplay.classList.remove('box-shaking');
-          
-                    const rand = Math.random();
+
+          // 概率表：材料 38% / 梗文字 24% / 倒霉 20% / 直接给币 15% / 天降成品 3%
+          const rand = Math.random();
           let prize;
-          if (rand < 0.65) {
-            // 65% 概率：抽到普通搞笑文字
+          if (rand < 0.38) {
+            const items = boxPrizes.filter(p => p.type === "item");
+            prize = items[Math.floor(Math.random() * items.length)];
+          } else if (rand < 0.62) {
             const texts = boxPrizes.filter(p => p.type === "text");
             prize = texts[Math.floor(Math.random() * texts.length)];
-          } else if (rand < 0.85) {
-            // 20% 概率：抽到扣钱的倒霉事件
+          } else if (rand < 0.82) {
             const minus = boxPrizes.filter(p => p.type === "minus");
             prize = minus[Math.floor(Math.random() * minus.length)];
-          } else {
-            // 15% 概率：抽到 50 大奖
+          } else if (rand < 0.97) {
             prize = boxPrizes.find(p => p.type === "coin");
+          } else {
+            const lucky = ['bio', 'fakecash', 'sockpair', 'sockpair', 'frame', 'amulet'];
+            prize = { type: 'product', text: '天降成品！不用合成直接到手', item: lucky[Math.floor(Math.random() * lucky.length)] };
           }
 
-                    if (prize.type === "coin") {
+          if (prize.type === 'coin') {
             userData.coins += prize.value;
             updateCoinDisplay();
             boxDisplay.textContent = '💰';
-            boxResult.innerHTML = `<span style="color:#e74c3c; font-size: 18px;">${prize.text}</span>`;
-          } else if (prize.type === "minus") {
-            // 新增：扣钱逻辑
+            boxResult.innerHTML = '<span style="color:#e74c3c; font-size: 18px;">' + prize.text + '</span>';
+          } else if (prize.type === 'minus') {
             userData.coins -= prize.value;
-            if(userData.coins < 0) userData.coins = 0;
+            if (userData.coins < 0) userData.coins = 0;
             updateCoinDisplay();
             boxDisplay.textContent = '💥';
-            boxResult.innerHTML = `<span style="color:#666; font-size: 18px;">${prize.text}</span>`;
+            boxResult.innerHTML = '<span style="color:#666; font-size: 18px;">' + prize.text + '</span>';
+          } else if (prize.type === 'item') {
+            const def = (typeof ALCHEMY_MATS !== 'undefined') ? ALCHEMY_MATS[prize.item] : null;
+            alchAdd(prize.item, 1, false);
+            boxDisplay.textContent = def ? def.emoji : '📦';
+            boxResult.innerHTML = '<span style="color:#d15b5b; font-size: 16px;">抽到了「' + prize.text + '」<br>已放进猪猪背包 🎒</span>';
+          } else if (prize.type === 'product') {
+            const def = (typeof ALCHEMY_PRODUCTS !== 'undefined') ? ALCHEMY_PRODUCTS[prize.item] : null;
+            alchAdd(prize.item, 1, true);
+            alchUnlockFor(prize.item);
+            boxDisplay.textContent = def ? def.emoji : '🎉';
+            boxResult.innerHTML = '<span style="color:#c0392b; font-size: 16px;">卧槽，天降「' + (def ? def.name : prize.item) + '」！<br>直接跳过了炼金，已放进背包</span>';
           } else {
             boxDisplay.textContent = '✨';
-            boxResult.innerHTML = `<span style="color:#d15b5b; font-size: 18px;">${prize.text}</span>`;
+            boxResult.innerHTML = '<span style="color:#d15b5b; font-size: 18px;">' + prize.text + '</span>';
           }
-          
+
           btnDrawBox.disabled = false;
         }, 1500);
       });
@@ -2975,11 +3383,11 @@
 
     btnStartCatch.addEventListener('click', () => {
       // 1. 扣除入场费
-      if (userData.coins < 50) {
+      if (userData.coins < alchemyEntryCost(50)) {
         showToast('猪猪币不足 50 啦，去签到或者找王雨婷爸爸吧！');
         return;
       }
-      userData.coins -= 50;
+      userData.coins -= alchemyEntryCost(50);
       updateCoinDisplay();
       
       gameHallModal.classList.remove('active');
@@ -3300,11 +3708,11 @@
     jumpBestText.textContent = jumpBest;
 
     btnStartJump.addEventListener('click', () => {
-      if (userData.coins < 30) {
+      if (userData.coins < alchemyEntryCost(30)) {
         showToast('猪猪币不足 30 啦！去跑个步吧！');
         return;
       }
-      userData.coins -= 30;
+      userData.coins -= alchemyEntryCost(30);
       updateCoinDisplay();
       
       gameHallModal.classList.remove('active');
@@ -3449,6 +3857,911 @@
       showToast(`游戏结束！分数 ${jumpScore}，奖励 ${reward} 猪猪币！${extraMsg}`, 4000);
       setTimeout(exitJumpGame, 2000);
     }
-  </script>
+  
+    // ==================== 音游小狗（判定线 + 连击 + 评级发币） ====================
+    (function initRhythmGame() {
+      var btnStartRhythm = document.getElementById('btn-start-rhythm');
+      var rhythmScreen = document.getElementById('rhythm-game-screen');
+      if (!btnStartRhythm || !rhythmScreen) return;
+
+      var track = document.getElementById('rhythm-track');
+      var lineEl = document.getElementById('rhythm-line');
+      var dogEl = document.getElementById('rhythm-dog');
+      var comboEl = document.getElementById('rhythm-combo');
+      var countEl = document.getElementById('rhythm-count');
+      var hintEl = document.getElementById('rhythm-hint');
+      var scoreText = document.getElementById('rhythm-score');
+      var comboText = document.getElementById('rhythm-combo-top');
+      var progressFill = document.getElementById('rhythm-progress-fill');
+      var exitBtn = document.getElementById('rhythm-exit');
+      var resultPanel = document.getElementById('rhythm-result');
+      var gradeEl = document.getElementById('rhythm-grade');
+      var gradeSubEl = document.getElementById('rhythm-grade-sub');
+      var detailEl = document.getElementById('rhythm-detail');
+      var rewardEl = document.getElementById('rhythm-reward');
+      var againBtn = document.getElementById('rhythm-again');
+      var backBtn = document.getElementById('rhythm-back');
+      var songAudio = document.getElementById('rhythm-audio');
+
+      // ---- 可调手感参数（想调就改这里） ----
+      var RHY_FADE_IN = 3.2;      // 前奏秒数，倒计时后音符才开始走
+      var RHY_END = 90;           // 整局秒数
+      var RHY_FALL = 1.3;         // 音符从顶落到判定线的秒数（越小越快）
+      var W_PERFECT = 0.11;       // 心动
+      var W_GREAT = 0.18;         // 喜欢
+      var W_GOOD = 0.26;          // 蹭到啦
+      var LANE_X = [22, 50, 78];  // 三条轨道的水平位置（vw 百分比）
+      var ENTRY_FEE = 30;
+      var BEST_KEY = 'idolRhythmBest';
+
+      var rhyChart = [], rhyNotes = [], rhyRaf = null, rhyStartAt = 0;
+      var rhyPlaying = false, rhyScore = 0, rhyCombo = 0, rhyMaxCombo = 0, lastLineY = -1;
+      var rhyCount = { perfect: 0, great: 0, good: 0, miss: 0, whiff: 0 };
+
+      // 固定随机种子：同一局每次重开都是同一串音符，可以背谱冲 S
+      function mulberry32(a) {
+        return function() {
+          a |= 0; a = a + 0x6D2B79F5 | 0;
+          var t = Math.imul(a ^ a >>> 15, 1 | a);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function buildChart(seed) {
+        var rnd = mulberry32(seed);
+        var segs = [
+          { from: RHY_FADE_IN, to: 34, lo: 1.60, hi: 2.40 },
+          { from: 34, to: 64, lo: 1.05, hi: 1.60 },
+          { from: 64, to: RHY_END - 2, lo: 0.80, hi: 1.25 }
+        ];
+        var list = [], last = -9;
+        for (var k = 0; k < segs.length; k++) {
+          var seg = segs[k], t = seg.from;
+          while (t <= seg.to) {
+            // 最小间隔 0.3 秒：绝不出现需要同时点两下的死结
+            if (t - last >= 0.30) {
+              list.push({
+                t: t,
+                lane: Math.floor(rnd() * 3),
+                kind: rnd() < 0.5 ? '❤️' : '⭐'
+              });
+              last = t;
+            }
+            t += seg.lo + rnd() * (seg.hi - seg.lo);
+          }
+        }
+        return list;
+      }
+
+      function judgeLineY() {
+        var h = track.clientHeight || window.innerHeight || document.documentElement.clientHeight || 640;
+        return Math.round(h * 0.78);
+      }
+
+      function layoutStatic() {
+        var y = judgeLineY();
+        lineEl.style.top = (y - 3) + 'px';
+        dogEl.style.top = (y - 46) + 'px';
+      }
+
+      // ---- 渲染池：每个音符一个固定节点，只改 transform ----
+      function mountNotes() {
+        var old = track.querySelectorAll('.rhythm-note');
+        for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+        rhyNotes = rhyChart.map(function(n) {
+          var el = document.createElement('div');
+          el.className = 'rhythm-note';
+          el.textContent = n.kind;
+          el.style.left = 'calc(' + LANE_X[n.lane] + '% - 23px)';
+          el.style.top = '0px';
+          el.style.transform = 'translateY(-80px)';
+          track.appendChild(el);
+          return { t: n.t, lane: n.lane, el: el, judged: false };
+        });
+      }
+
+      function spawnJudge(text, color, dy) {
+        var el = document.createElement('div');
+        el.className = 'rhythm-judge';
+        el.textContent = text;
+        el.style.color = color;
+        el.style.top = (judgeLineY() - 70 + (dy || 0)) + 'px';
+        track.appendChild(el);
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 520);
+      }
+
+      function spawnFloat(x, txt) {
+        var el = document.createElement('div');
+        el.className = 'rhythm-float';
+        el.textContent = txt;
+        el.style.left = 'calc(' + x + '% + 26px)';
+        el.style.top = (judgeLineY() - 30) + 'px';
+        track.appendChild(el);
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+      }
+
+      function setCombo(v) {
+        rhyCombo = v;
+        comboText.textContent = v;
+        if (v > rhyMaxCombo) rhyMaxCombo = v;
+        if (v >= 2) {
+          comboEl.textContent = v + ' 连击';
+          comboEl.classList.remove('pop');
+          void comboEl.offsetWidth;
+          comboEl.classList.add('pop');
+        }
+      }
+
+      function dogReact(cls) {
+        dogEl.classList.remove('hit', 'sad');
+        void dogEl.offsetWidth;
+        dogEl.classList.add(cls);
+      }
+
+      function gradeOf(n) {
+        var total = rhyChart.length || 1;
+        var acc = (rhyCount.perfect * 1 + rhyCount.great * 0.65 + rhyCount.good * 0.35) / total;
+        var letter, word;
+        if (acc >= 0.95) { letter = 'S'; word = '神了！这首歌被你弹活了'; }
+        else if (acc >= 0.88) { letter = 'A'; word = '手很稳嘛，小狗都跟不上你'; }
+        else if (acc >= 0.75) { letter = 'B'; word = '挺不错的，再练练就封顶了'; }
+        else if (acc >= 0.60) { letter = 'C'; word = '还行还行，重在参与'; }
+        else { letter = 'D'; word = '小狗：你是不是在偷看手机'; }
+        return { letter: letter, word: word, acc: acc };
+      }
+
+      // ---- 主循环：用自有时钟，歌没加载出来也照样能玩 ----
+      function loop(now) {
+        if (!rhyPlaying) return;
+        var t = (now - rhyStartAt) / 1000;
+        if (t < 0) t = 0;
+        progressFill.style.width = Math.min(100, t / RHY_END * 100) + '%';
+        if (t > 6 && hintEl.style.display !== 'none') hintEl.style.display = 'none';   // 提示语退场
+
+        var yLine = judgeLineY(), travel = yLine + 80;
+        if (Math.abs((lastLineY || -1) - yLine) > 1) {   // 高度变化（转屏/软键盘）就重摆
+          lineEl.style.top = (yLine - 3) + 'px';
+          dogEl.style.top = (yLine - 46) + 'px';
+          lastLineY = yLine;
+        }
+        for (var i = 0; i < rhyNotes.length; i++) {
+          var n = rhyNotes[i];
+          if (n.judged) continue;
+          var y = yLine - (n.t - t) / RHY_FALL * travel;
+          n.el.style.transform = 'translateY(' + y + 'px)';
+          if (t - n.t > W_GOOD) {
+            n.judged = true;
+            n.el.style.opacity = '0';          // 淡出，不留在判定线上变幽灵
+            rhyCount.miss++;
+            setCombo(0);
+            spawnJudge('错过啦', '#9e9e9e', 0);
+            dogReact('sad');
+          }
+        }
+
+        if (t >= RHY_END) { finishRhythm(); return; }
+        rhyRaf = requestAnimationFrame(loop);
+      }
+
+      function hitTest() {
+        if (!rhyPlaying) return;
+        var t = (performance.now() - rhyStartAt) / 1000;
+        var best = null, bestD = 999;
+        for (var i = 0; i < rhyNotes.length; i++) {
+          var n = rhyNotes[i];
+          if (n.judged) continue;
+          var d = Math.abs(n.t - t);
+          if (d < bestD) { bestD = d; best = n; }
+        }
+        if (!best || bestD > W_GOOD) {
+          rhyCount.whiff++;
+          spawnJudge('空击一下', '#b0a3a8', -18);
+          return;
+        }
+        best.judged = true;
+        var base, label, color;
+        if (bestD <= W_PERFECT) { base = 100; label = '心动!'; color = '#ff2d6f'; rhyCount.perfect++; }
+        else if (bestD <= W_GREAT) { base = 70; label = '喜欢!'; color = '#ff7aa8'; rhyCount.great++; }
+        else { base = 40; label = '蹭到啦'; color = '#a06bb5'; rhyCount.good++; }
+        var bonus = Math.min(rhyCombo, 50) * 2;   // 连击越高，单个音符加分越多
+        var gain = base + bonus;
+        rhyScore += gain;
+        scoreText.textContent = rhyScore;
+        setCombo(rhyCombo + 1);
+        spawnJudge(label, color, 0);
+        spawnFloat(LANE_X[best.lane], '+' + gain);
+        dogReact('hit');
+        best.el.style.opacity = '0';
+      }
+
+      function showResult() {
+        rhyPlaying = false;
+        if (rhyRaf) cancelAnimationFrame(rhyRaf);
+        rhyRaf = null;
+        try { songAudio.pause(); } catch (e) {}
+
+        var g = gradeOf();
+        var rewardMap = { S: 300, A: 150, B: 80, C: 40, D: 10 };
+        var reward = rewardMap[g.letter];
+        var fullCombo = (rhyCount.miss === 0 && (g.letter === 'S' || g.letter === 'A'));
+        if (fullCombo) reward += 100;
+
+        var best = parseInt(localStorage.getItem(BEST_KEY)) || 0;
+        var record = rhyScore > best;
+        if (record) {
+          localStorage.setItem(BEST_KEY, String(rhyScore));
+          reward += 50;
+        }
+
+        gradeEl.textContent = g.letter;
+        gradeSubEl.textContent = g.word;
+        var total = rhyChart.length;
+        detailEl.innerHTML =
+          '判定　<b>' + rhyCount.perfect + '</b> 心动 / <b>' + rhyCount.great + '</b> 喜欢 / <b>' + rhyCount.good + '</b> 蹭到 / <b>' + rhyCount.miss + '</b> 错过<br>' +
+          '准确率　<b>' + Math.round(g.acc * 100) + '%</b>　音符　<b>' + total + '</b> 个<br>' +
+          '最高连击　<b>' + rhyMaxCombo + '</b>　分数　<b>' + rhyScore + '</b>' +
+          (fullCombo ? '<br><b>全连击额外奖励 +100</b>' : '') +
+          (record ? '<br><b>打破纪录啦 +50</b>（原纪录 ' + best + '）' : '<br>最高纪录 ' + best);
+        userData.coins += reward;
+        updateCoinDisplay();
+        rewardEl.textContent = '奖励猪猪币 +' + reward + '（当前余额 ' + userData.coins + '）';
+        resultPanel.classList.add('show');
+        hintEl.style.display = 'none';
+      }
+
+      function finishRhythm() { showResult(); }
+
+      function cleanupRhythmDom() {
+        var junk = track.querySelectorAll('.rhythm-judge, .rhythm-float');
+        for (var i = 0; i < junk.length; i++) junk[i].parentNode.removeChild(junk[i]);
+      }
+
+      function startRhythm() {
+        rhyScore = 0; rhyMaxCombo = 0; setCombo(0);
+        rhyCount = { perfect: 0, great: 0, good: 0, miss: 0, whiff: 0 };
+        scoreText.textContent = '0';
+        progressFill.style.width = '0%';
+        resultPanel.classList.remove('show');
+        cleanupRhythmDom();
+        hintEl.style.display = 'block';
+
+        rhyChart = buildChart(20261128);   // 固定谱面
+        mountNotes();
+        rhythmScreen.style.display = 'block';
+        layoutStatic();                    // 必须先显示再定位，否则量到高度为 0
+        document.querySelector('.quick-tools').style.display = 'none';
+        devIcon.style.display = 'none';
+
+        // 电视里那首歌如果正在放，先闭嘴，别和音游抢
+        try {
+          var tv = document.getElementById('tv-audio');
+          if (tv && !tv.paused) { tv.pause(); }
+        } catch (e) {}
+
+        rhyPlaying = false;
+        var seq = ['3', '2', '1', '开始!'];
+        var step = 0;
+        (function tick() {
+          countEl.textContent = seq[step];
+          countEl.classList.remove('show');
+          void countEl.offsetWidth;
+          countEl.classList.add('show');
+          step++;
+          if (step < seq.length) {
+            setTimeout(tick, 700);
+          } else {
+            setTimeout(function() {
+              rhyPlaying = true;
+              rhyStartAt = performance.now();
+              try {
+                songAudio.currentTime = 0;
+                var pr = songAudio.play();
+                if (pr && pr.catch) pr.catch(function() {});
+              } catch (e) {}
+              rhyRaf = requestAnimationFrame(loop);
+            }, 500);
+          }
+        })();
+      }
+
+      function exitRhythm(silent) {
+        rhyPlaying = false;
+        if (rhyRaf) cancelAnimationFrame(rhyRaf);
+        rhyRaf = null;
+        try { songAudio.pause(); } catch (e) {}
+        resultPanel.classList.remove('show');
+        cleanupRhythmDom();
+        rhythmScreen.style.display = 'none';
+        document.querySelector('.quick-tools').style.display = 'flex';
+        devIcon.style.display = 'block';
+        if (!silent) showToast('下次一定弹得更好 🐶');
+      }
+
+      btnStartRhythm.addEventListener('click', function() {
+        if (userData.coins < alchemyEntryCost(ENTRY_FEE)) {
+          showToast('猪猪币不足 ' + ENTRY_FEE + ' 啦！先去签到或跑个步吧！');
+          return;
+        }
+        userData.coins -= alchemyEntryCost(ENTRY_FEE);
+        updateCoinDisplay();
+        gameHallModal.classList.remove('active');
+        startRhythm();
+      });
+
+      exitBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        exitRhythm(false);
+      });
+
+      // 点屏幕任意位置 = 打一下；按钮除外
+      rhythmScreen.addEventListener('pointerdown', function(e) {
+        if (resultPanel.classList.contains('show')) return;
+        if (e.target && e.target.tagName === 'BUTTON') return;
+        e.preventDefault();
+        hitTest();
+      });
+      rhythmScreen.addEventListener('touchstart', function(e) {
+        if (resultPanel.classList.contains('show')) return;
+        if (e.target && e.target.tagName === 'BUTTON') return;
+        e.preventDefault();
+      }, { passive: false });
+
+      window.addEventListener('resize', function() {
+        if (rhythmScreen.style.display === 'block') layoutStatic();
+      });
+
+      // 空格键（电脑上看她的操作）
+      document.addEventListener('keydown', function(e) {
+        if (!rhyPlaying) return;
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          hitTest();
+        }
+      });
+
+      againBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (userData.coins < alchemyEntryCost(ENTRY_FEE)) {
+          showToast('猪猪币不够再来一局啦，先去赚点！');
+          return;
+        }
+        userData.coins -= alchemyEntryCost(ENTRY_FEE);
+        updateCoinDisplay();
+        startRhythm();
+      });
+
+      backBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        exitRhythm(true);
+        showToast('回来啦，下次再来弹一曲');
+      });
+
+      window.__rhythmGameReady = true;
+    })();
+
+
+    // ==================== 猪猪背包 · 炼金台 ====================
+    const ALCHEMY_KEY = 'piggyAlchemy';
+    const ALCHEMY_MATS = {
+      latiao:   { name: '过期的辣条', emoji: '🥓', desc: '包装上的生产日期比这首歌还老。据说吃了能看见太奶。' },
+      mushroom: { name: '红伞伞白杆杆', emoji: '🍄', desc: '吃完一起躺板板。它自己倒是活得挺精神。' },
+      money:    { name: '练功券', emoji: '💵', desc: '看着像钱，花不出去，急。银行看了沉默，超市看了流泪。' },
+      note:     { name: '王雨婷爸爸的欠条', emoji: '📝', desc: '金额那一栏写着「一辈子」。感觉不是很划算。' },
+      wig:      { name: '中华掉的假发', emoji: '💇', desc: '它掉下来的时候，全场安静了三秒。' },
+      sock:     { name: '单只袜子', emoji: '🧦', desc: '洗衣机永远吃掉另一只，这是宇宙未解之谜。' },
+      kiss:     { name: '装着飞吻的空瓶', emoji: '💋', desc: '打开能闻到一点草莓味，也可能全是心理作用。' },
+      stick:    { name: '断掉的荧光棒', emoji: '🎇', desc: '应援应得太用力，它先撑不住了。' },
+      fork:     { name: '泡面叉子', emoji: '🍴', desc: '只有一根齿，注定孤独一生。' },
+      eraser:   { name: '半块橡皮', emoji: '🧼', desc: '当年切成两半分给好朋友的那半块。' },
+      slipper:  { name: '一只拖鞋', emoji: '🥿', desc: '左边右边已经分不清了，它现在是自由的。' },
+      flower:   { name: '枯萎的小花', emoji: '🥀', desc: '它死之前，已经很努力地在开了。' },
+      ticket:   { name: '过期门票', emoji: '🎫', desc: '过期三年了，检票员早就忘了你这张脸。' },
+      brick:    { name: '一块砖', emoji: '🧱', desc: '看起来很硬。实际上……也真的很硬。' },
+      code:     { name: '神写到一半的烂代码', emoji: '💾', desc: '一百二十八个报错。它离成功只差一次重写（并没有）。' }
+    };
+    const ALCHEMY_PRODUCTS = {
+      bio:      { name: '生化武器', emoji: '🧪', sell: true, desc: '辣条的味儿配上毒蘑菇，闻一下少活三年。据说很值钱。' },
+      fakecash: { name: '一沓假钞', emoji: '💸', sell: true, shake: true, desc: '三张练功券叠出一沓，气势上已经赢了。' },
+      sockpair: { name: '一双袜子', emoji: '🧦', sell: true, ladder: [5, 3, 1, 0], desc: '你运气真好，居然凑成一对。' },
+      contract: { name: '卖身契', emoji: '📜', use: 'closet', desc: '签了它，欧巴的衣橱就归你砍价。' },
+      frame:    { name: '欧巴签名照（镶框）', emoji: '🖼️', use: 'wall', desc: '全世界仅此一张，已防伪，禁止二创。' },
+      program:  { name: '一个能跑的程序', emoji: '💻', use: 'terminal', desc: '居然编译过了。神也没想到，它自己也没想到。' },
+      bouquet:  { name: '赛博花束', emoji: '💐', use: 'idol', desc: '用泡面叉子撑住的花，丑得很用心。' },
+      clown:    { name: '小丑全套', emoji: '🤡', use: 'clown', desc: '假发配拖鞋，时尚原来是个轮回。' },
+      amulet:   { name: '考前玄学套装', emoji: '🔮', use: 'freepass', desc: '拜一拜，今天全场游戏免门票。信则灵。' }
+    };
+    const ALCHEMY_RECIPES = [
+      { out: 'bio',      need: { latiao: 1, mushroom: 1 } },
+      { out: 'fakecash', need: { money: 3 } },
+      { out: 'sockpair', need: { sock: 2 } },
+      { out: 'contract', need: { note: 1, code: 1 } },
+      { out: 'frame',    need: { kiss: 1, ticket: 1 } },
+      { out: 'program',  need: { brick: 1, code: 1 } },
+      { out: 'bouquet',  need: { flower: 1, fork: 1 } },
+      { out: 'clown',    need: { wig: 1, slipper: 1 } },
+      { out: 'amulet',   need: { eraser: 1, stick: 1 } }
+    ];
+    const ALCHEMY_LADDER = [
+      { price: 300, line: '老板：卧槽你拿远点，成交！' },
+      { price: 120, line: '老板：你今天是不是已经来过一次了。' },
+      { price: 40,  line: '老板：我闻着味儿就认出你了。' },
+      { price: 0,   line: '老板报警了。一分钱没给。' }
+    ];
+    const ALCHEMY_FAILS = [
+      '这俩八竿子打不着。',
+      '坩埚沉默了三秒，然后吐了你一脸黑。',
+      '你把这两样放一起是想干嘛。',
+      '神看了一眼，摇头，什么也没说。',
+      '它们互相看了看，决定谁也不理谁。',
+      '理论上不行。你刚才也亲眼看见了。',
+      '坩埚觉得你在侮辱它的职业操守。',
+      '没反应。也许再加一样会不一样？'
+    ];
+
+    let alchemyData = { bag: {}, book: [], sold: {}, used: {}, freePassDate: '' };
+    try {
+      const rawAlch = readStore(ALCHEMY_KEY);
+      if (rawAlch) {
+        const pa = JSON.parse(rawAlch);
+        if (pa && typeof pa === 'object') alchemyData = Object.assign(alchemyData, pa);
+      }
+    } catch (e) {}
+    if (!alchemyData.bag || typeof alchemyData.bag !== 'object') alchemyData.bag = {};
+    if (!Array.isArray(alchemyData.book)) alchemyData.book = [];
+    if (!alchemyData.sold || typeof alchemyData.sold !== 'object') alchemyData.sold = {};
+    if (!alchemyData.used || typeof alchemyData.used !== 'object') alchemyData.used = {};
+    if (typeof alchemyData.freePassDate !== 'string') alchemyData.freePassDate = '';
+
+    const alchModal = document.getElementById('alchemy-modal');
+    const alchBagIcon = document.getElementById('bag-icon');
+    const alchBadge = document.getElementById('bag-badge');
+    const alchPotEl = document.getElementById('alch-pot');
+    const alchPotOut = document.getElementById('alch-pot-out');
+    const alchFailEl = document.getElementById('alch-fail');
+    const alchDetail = document.getElementById('alch-detail');
+    const alchPotSlots = Array.prototype.slice.call(document.querySelectorAll('#alchemy-modal .alch-slot'));
+    let alchModalOpen = false, alchPots = [], alchBusy = false;
+
+    function alchSave() { try { writeStore(ALCHEMY_KEY, JSON.stringify(alchemyData)); } catch (e) {} }
+    function alchDefOf(id) { return ALCHEMY_MATS[id] || ALCHEMY_PRODUCTS[id] || null; }
+    function alchIsProduct(id) { return !!ALCHEMY_PRODUCTS[id]; }
+    function alchCount(id) { return alchemyData.bag[id] || 0; }
+    function alchTotal() { let t = 0; for (const k in alchemyData.bag) { if (alchDefOf(k)) t += alchemyData.bag[k]; } return t; }
+    function alchInPots(id) { return alchPots.filter(x => x === id).length; }
+    function alchAvail(id) { return alchCount(id) - alchInPots(id); }
+    function alchemyEntryCost(base) {
+      try { if (alchemyData.freePassDate === todayStr()) return 0; } catch (e) {}
+      return base;
+    }
+    function alchAdd(id, n, unlock) {
+      if (!alchDefOf(id)) return;
+      alchemyData.bag[id] = (alchemyData.bag[id] || 0) + (n || 1);
+      if (unlock) alchUnlockFor(id);
+      alchSave(); alchRenderBadge();
+      if (alchModalOpen) alchRenderAll();
+    }
+    function alchUnlockFor(id) {
+      if (alchemyData.book.indexOf(id) < 0) { alchemyData.book.push(id); alchSave(); }
+    }
+    function alchTake(id, n) {
+      const have = alchCount(id);
+      if (have < n) return false;
+      if (have - n <= 0) delete alchemyData.bag[id]; else alchemyData.bag[id] = have - n;
+      alchSave(); return true;
+    }
+
+    // ---------- 渲染 ----------
+    function alchRenderBadge() {
+      if (!alchBadge) return;
+      const t = alchTotal();
+      alchBadge.textContent = t > 99 ? '99+' : String(t);
+      alchBadge.style.display = t > 0 ? 'block' : 'none';
+    }
+    function alchCellHTML(id) {
+      const d = alchDefOf(id);
+      if (!d) return '';
+      const ct = alchCount(id);
+      return '<div class="alch-cell' + (alchIsProduct(id) ? ' is-product' : '') + '" data-item="' + id + '">' +
+        '<span class="alch-ie">' + d.emoji + '</span>' +
+        '<span class="alch-in">' + d.name + '</span>' +
+        (ct > 1 ? '<span class="alch-ct">×' + ct + '</span>' : '') + '</div>';
+    }
+    function alchCellsFor(where) {
+      const seen = {};
+      let html = '';
+      Object.keys(alchemyData.bag).forEach(id => {
+        if (!alchDefOf(id) || alchCount(id) <= 0 || seen[id]) return;
+        if (where === 'pot') {
+          if (alchIsProduct(id) || alchAvail(id) <= 0 || alchPots.length >= 3) return;
+        }
+        seen[id] = 1;
+        html += alchCellHTML(id);
+      });
+      return html;
+    }
+    function alchRenderPots() {
+      alchPotSlots.forEach((slot, idx) => {
+        const id = alchPots[idx];
+        if (id) {
+          const d = alchDefOf(id);
+          slot.classList.remove('empty');
+          slot.innerHTML = '<span class="alch-ie">' + (d ? d.emoji : '?') + '</span>';
+        } else { slot.classList.add('empty'); slot.innerHTML = ''; }
+      });
+    }
+    function alchRenderBook() {
+      const list = document.getElementById('alch-book-list');
+      const note = document.getElementById('alch-book-note');
+      if (!list) return;
+      let html = '';
+      alchemyData.book.forEach(id => {
+        const r = ALCHEMY_RECIPES.find(x => x.out === id);
+        const d = ALCHEMY_PRODUCTS[id];
+        if (!r || !d) return;
+        const em = [], nm = [];
+        Object.keys(r.need).forEach(mid => {
+          const md = ALCHEMY_MATS[mid], k = r.need[mid];
+          em.push((md ? md.emoji : '?') + (k > 1 ? '×' + k : ''));
+          nm.push((md ? md.name : mid) + (k > 1 ? ' ×' + k : ''));
+        });
+        html += '<div class="alch-book-row"><span class="bk-e">' + em.join(' + ') + '</span>' +
+          '<span>➡️</span><span class="bk-e">' + d.emoji + '</span>' +
+          '<span><b>' + d.name + '</b><br><span style="opacity:.75">' + nm.join(' + ') + '</span></span></div>';
+      });
+      list.innerHTML = html;
+      if (note) {
+        note.innerHTML = '已解锁 <b>' + alchemyData.book.length + '</b> / ' + ALCHEMY_RECIPES.length + ' 条。<br>' +
+          '剩下的神不肯说，也不给提示。配方全靠你自己乱试，试出来自动记在这儿。<br>随便试，试错不扣东西。';
+      }
+    }
+    function alchRenderAll() {
+      alchRenderPots();
+      const bagBox = document.getElementById('alch-bag-grid');
+      const potBag = document.getElementById('alch-pot-bag');
+      if (bagBox) {
+        const h = alchCellsFor('bag');
+        bagBox.innerHTML = h || '<div class="alch-empty">啥都没有。去抽盲盒，或者去游戏大厅搬砖。</div>';
+      }
+      if (potBag) {
+        const h = alchCellsFor('pot');
+        potBag.innerHTML = h || '<div class="alch-empty">没有能用的材料了。先去抽盲盒。</div>';
+      }
+      alchRenderBook();
+      alchRenderBadge();
+    }
+
+    // ---------- 详情条 ----------
+    function alchHideDetail() { if (alchDetail) alchDetail.classList.remove('on'); }
+    function alchShowDetail(id) {
+      if (!alchDetail) return;
+      const d = alchDefOf(id);
+      if (!d || alchCount(id) <= 0) { alchHideDetail(); return; }
+      const nameEl = document.getElementById('alch-dt-name');
+      const descEl = document.getElementById('alch-dt-desc');
+      const btnsEl = document.getElementById('alch-dt-btns');
+      let buttons = '';
+      if (!alchIsProduct(id)) {
+        buttons = '<button class="dt-btn gold" data-act="pot" data-id="' + id + '">丢进坩埚</button>' +
+                  '<button class="dt-btn gray" data-act="hide">关 掉</button>';
+      } else {
+        const sold = alchemyData.sold[id] || 0;
+        let lad;
+        if (d.ladder) lad = d.ladder[Math.min(sold, d.ladder.length - 1)];
+        else lad = ALCHEMY_LADDER[Math.min(sold, ALCHEMY_LADDER.length - 1)].price;
+        if (d.sell) buttons += '<button class="dt-btn gold" data-act="sell" data-id="' + id + '">卖掉 +' + lad + ' 币</button>';
+        if (d.shake) buttons += '<button class="dt-btn" data-act="shake" data-id="' + id + '">抖一抖（不卖）</button>';
+        if (d.use) {
+          const done = !!alchemyData.used[id];
+          buttons += '<button class="dt-btn' + (done ? ' gray' : ' gold') + '" data-act="use" data-id="' + id + '">' +
+                     (done ? '已用过（留着当纪念）' : '使 用') + '</button>';
+        }
+        buttons += '<button class="dt-btn gray" data-act="hide">关 掉</button>';
+      }
+      nameEl.textContent = d.emoji + ' ' + d.name + ' ×' + alchCount(id);
+      descEl.textContent = d.desc;
+      btnsEl.innerHTML = buttons;
+      alchDetail.classList.add('on');
+    }
+
+    // ---------- 坩埚 ----------
+    function alchPut(id) {
+      if (alchBusy) return;
+      if (alchIsProduct(id)) return;
+      if (alchPots.length >= 3) { alchFailEl.textContent = '坩埚只有三个位置，贪心是不行的。'; return; }
+      if (alchAvail(id) <= 0) return;
+      alchPots.push(id);
+      alchFailEl.textContent = '';
+      alchHideDetail();
+      alchRenderAll();
+    }
+    function alchClearPots() { alchPots = []; alchRenderAll(); }
+    function alchMatch() {
+      const need = {};
+      alchPots.forEach(id => { need[id] = (need[id] || 0) + 1; });
+      const keys = Object.keys(need).sort().join('|');
+      for (let i = 0; i < ALCHEMY_RECIPES.length; i++) {
+        const r = ALCHEMY_RECIPES[i];
+        if (Object.keys(r.need).sort().join('|') !== keys) continue;
+        let ok = true;
+        Object.keys(r.need).forEach(k => { if (r.need[k] !== need[k]) ok = false; });
+        if (ok) return r;
+      }
+      return null;
+    }
+    function alchSmash(msg) {
+      alchPotEl.classList.add('boom');
+      alchPotOut.textContent = '💨';
+      alchFailEl.textContent = msg;
+      setTimeout(() => {
+        alchPotEl.classList.remove('boom');
+        alchPotOut.textContent = '';
+        alchPots = [];
+        alchBusy = false;
+        alchRenderAll();
+      }, 1000);
+    }
+    function alchGo() {
+      if (alchBusy) return;
+      if (alchPots.length === 0) { alchFailEl.textContent = '锅是空的。先把东西丢进去。'; return; }
+      alchBusy = true;
+      alchHideDetail();
+      const r = alchMatch();
+      if (!r) {
+        alchSmash(ALCHEMY_FAILS[Math.floor(Math.random() * ALCHEMY_FAILS.length)]);
+        return;
+      }
+      const fresh = alchemyData.book.indexOf(r.out) < 0;
+      alchPots.slice().forEach(id => alchTake(id, 1));
+      alchPots = [];
+      alchPotEl.classList.add('win');
+      alchPotOut.textContent = ALCHEMY_PRODUCTS[r.out].emoji;
+      setTimeout(() => {
+        alchPotEl.classList.remove('win');
+        alchPotOut.textContent = '';
+        alchBusy = false;
+        alchemyData.bag[r.out] = (alchemyData.bag[r.out] || 0) + 1;
+        alchUnlockFor(r.out);
+        alchSave();
+        alchRenderAll();
+        const nm = ALCHEMY_PRODUCTS[r.out].name;
+        if (fresh) {
+          showToast('叮！合成出「' + nm + '」，配方已记进炼金手册', 3200);
+          alchFailEl.textContent = '恭喜，这条配方已经写进手册了。';
+        } else {
+          showToast('又合成出一个「' + nm + '」，已放进猪猪背包', 2600);
+          alchFailEl.textContent = '';
+        }
+      }, 900);
+    }
+
+    // ---------- 卖出 ----------
+    function alchSell(id) {
+      const d = ALCHEMY_PRODUCTS[id];
+      if (!d || !d.sell || !alchTake(id, 1)) return;
+      const sold = alchemyData.sold[id] || 0;
+      const price = d.ladder ? (d.ladder[Math.min(sold, d.ladder.length - 1)])
+                             : ALCHEMY_LADDER[Math.min(sold, ALCHEMY_LADDER.length - 1)].price;
+      const line = d.ladder ? '这玩意儿也就值这个价了。' : ALCHEMY_LADDER[Math.min(sold, ALCHEMY_LADDER.length - 1)].line;
+      alchemyData.sold[id] = sold + 1;
+      userData.coins += price;
+      updateCoinDisplay();
+      alchSave(); alchHideDetail(); alchRenderAll();
+      showToast('卖掉了「' + d.name + '」+' + price + ' 币。' + line + '（余额 ' + userData.coins + '）', 3600);
+    }
+    function alchBarrage(texts, n) {
+      let layer = document.getElementById('alch-barrage-layer');
+      if (!layer) {
+        layer = document.createElement('div');
+        layer.id = 'alch-barrage-layer';
+        document.body.appendChild(layer);
+      }
+      layer.innerHTML = '';
+      for (let i = 0; i < n; i++) {
+        const b = document.createElement('div');
+        b.className = 'bar';
+        b.textContent = texts[i % texts.length];
+        b.style.top = (5 + Math.random() * 82) + '%';
+        b.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+        b.style.animationDelay = (Math.random() * 1.1) + 's';
+        b.style.fontSize = (13 + Math.random() * 5) + 'px';
+        layer.appendChild(b);
+      }
+      setTimeout(() => { if (layer) layer.innerHTML = ''; }, 4600);
+    }
+
+    // ---------- 效果 ----------
+    function alchUse(id) {
+      const d = ALCHEMY_PRODUCTS[id];
+      if (!d || !d.use) return;
+      if (alchemyData.used[id]) {
+        showToast('「' + d.name + '」已经用掉啦，留着当个纪念吧');
+        return;
+      }
+      let ok = false;
+      if (d.use === 'closet') {
+        try {
+          currentDiscount = { type: 'percent', value: 5, text: '卖身契生效！今日全场 5 折（灵魂已抵押给奸商）' };
+          localStorage.setItem('idolDailyCoupon', JSON.stringify({ date: new Date().toDateString(), discount: currentDiscount }));
+          if (dailyCouponDiv) dailyCouponDiv.textContent = currentDiscount.text;
+          if (typeof updateIdolCloth === 'function') updateIdolCloth();
+          ok = true;
+          showToast('卖身契生效：今天欧巴的衣橱全场 5 折，快去砍价', 3600);
+        } catch (e) { showToast('卖身契烧掉了，但折扣好像没生效'); }
+      } else if (d.use === 'wall') {
+        const board = document.getElementById('felt-board');
+        if (board && !document.getElementById('alch-frame')) {
+          const f = document.createElement('div');
+          f.id = 'alch-frame';
+          f.style.left = 'auto'; f.style.right = '4%'; f.style.top = '6%';
+          f.style.transform = 'rotate(5deg)';
+          f.innerHTML = '<span class="fr-e">🖼️</span>欧巴亲笔<br>签名';
+          board.appendChild(f);
+          ok = true;
+          showToast('签名照已经钉上毛毡板了，挂在最显眼的位置', 3400);
+        } else if (document.getElementById('alch-frame')) {
+          alchemyData.used[id] = true; alchSave();
+          showToast('签名照早就在墙上挂着了，你眼神不太好');
+          alchHideDetail(); alchRenderAll(); return;
+        }
+      } else if (d.use === 'terminal') {
+        const tools = document.getElementById('quick-tools');
+        if (tools && !document.getElementById('alchemy-terminal-icon')) {
+          const el = document.createElement('div');
+          el.id = 'alchemy-terminal-icon';
+          el.className = 'game-hall-icon';
+          el.setAttribute('role', 'button');
+          el.title = '一个能跑的程序';
+          el.textContent = '💻';
+          el.addEventListener('click', () => showToast('运行中…… 0 errors, 0 warnings。神也想知道为什么。', 3200));
+          tools.appendChild(el);
+          ok = true;
+          showToast('右上角多了一个图标：神写的程序，它居然跑起来了', 3600);
+        } else { ok = true; showToast('那个能跑的程序一直在右上角待着'); }
+      } else if (d.use === 'idol') {
+        ok = true;
+        alchBarrage(['这束花我收下了', '丑得很用心，我给满分', '泡面叉子都不舍得吃，拿来插花', '下次给你买个真花瓶', '但是我会一直留着'], 14);
+        showToast('你把赛博花束送给了欧巴，他很感动（真的）', 3400);
+      } else if (d.use === 'clown') {
+        alchApplyClown();
+        ok = true;
+        showToast('假发一戴、拖鞋一穿。这身搭配是神设计的，别嫌丑', 3600);
+      } else if (d.use === 'freepass') {
+        try { alchemyData.freePassDate = todayStr(); } catch (e) { alchemyData.freePassDate = 'x'; }
+        ok = true;
+        alchUpdateHallCosts();
+        showToast('玄学生效！今天所有游戏入场费全免（明天失效）', 3600);
+      }
+      if (ok) { alchemyData.used[id] = true; alchSave(); }
+      alchHideDetail(); alchRenderAll();
+    }
+    function alchApplyClown() {
+      const w = document.getElementById('idol-wrapper');
+      if (!w) return;
+      if (document.getElementById('alch-clown-wig')) return;
+      const wig = document.createElement('div');
+      wig.id = 'alch-clown-wig'; wig.className = 'alch-clown-e'; wig.textContent = '💇';
+      const shoe = document.createElement('div');
+      shoe.id = 'alch-clown-shoe'; shoe.className = 'alch-clown-e'; shoe.textContent = '🥿';
+      w.appendChild(wig); w.appendChild(shoe);
+    }
+    function alchUpdateHallCosts() {
+      let free = false;
+      try { free = (alchemyData.freePassDate === todayStr()); } catch (e) {}
+      document.querySelectorAll('#game-hall-modal .game-item').forEach(item => {
+        const p = item.querySelector('.game-info p');
+        if (!p) return;
+        if (!p.dataset.orig) p.dataset.orig = p.textContent;
+        if (free) p.textContent = '入场费：今日免费（玄学套装生效）';
+        else p.textContent = p.dataset.orig;
+      });
+    }
+
+    // ---------- 事件绑定 ----------
+    if (alchBagIcon && alchModal) {
+      const openAlch = () => {
+        alchModalOpen = true;
+        alchModal.classList.add('active');
+        alchFailEl.textContent = '';
+        alchHideDetail();
+        alchRenderAll();
+      };
+      alchBagIcon.addEventListener('click', openAlch);
+      alchBagIcon.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlch(); } });
+      const closeBtn = document.getElementById('alch-close');
+      if (closeBtn) closeBtn.addEventListener('click', () => {
+        alchModalOpen = false; alchPots = []; alchHideDetail();
+        alchModal.classList.remove('active');
+      });
+      alchModal.addEventListener('click', e => { if (e.target === alchModal) { alchModalOpen = false; alchPots = []; alchHideDetail(); alchModal.classList.remove('active'); } });
+      document.querySelectorAll('#alchemy-modal .alch-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('#alchemy-modal .alch-tab').forEach(t => t.classList.remove('on'));
+          document.querySelectorAll('#alchemy-modal .alch-pane').forEach(p => p.classList.remove('on'));
+          tab.classList.add('on');
+          const pane = document.getElementById('alch-pane-' + tab.dataset.pane);
+          if (pane) pane.classList.add('on');
+          alchHideDetail();
+        });
+      });
+      const bindGrid = (gid, onPick) => {
+        const g = document.getElementById(gid);
+        if (!g) return;
+        g.addEventListener('click', e => {
+          const cell = e.target.closest ? e.target.closest('.alch-cell') : null;
+          if (!cell || !cell.dataset.item) return;
+          onPick(cell.dataset.item);
+        });
+      };
+      bindGrid('alch-pot-bag', id => alchPut(id));
+      bindGrid('alch-bag-grid', id => alchShowDetail(id));
+      alchPotSlots.forEach((slot, idx) => {
+        slot.addEventListener('click', () => {
+          if (alchBusy) return;
+          if (alchPots[idx]) { alchPots.splice(idx, 1); alchRenderAll(); }
+        });
+      });
+      const goBtn = document.getElementById('alch-go');
+      if (goBtn) goBtn.addEventListener('click', alchGo);
+      const clearBtn = document.getElementById('alch-clear');
+      if (clearBtn) clearBtn.addEventListener('click', () => { if (!alchBusy) alchClearPots(); });
+      if (alchDetail) {
+        alchDetail.addEventListener('click', e => {
+          const b = e.target.closest ? e.target.closest('.dt-btn') : null;
+          if (!b) return;
+          const act = b.dataset.act, id = b.dataset.id;
+          if (act === 'hide') { alchHideDetail(); return; }
+          if (act === 'pot') {
+            document.querySelectorAll('#alchemy-modal .alch-tab').forEach(t => t.classList.remove('on'));
+            document.querySelectorAll('#alchemy-modal .alch-pane').forEach(p => p.classList.remove('on'));
+            const tp = document.querySelector('#alchemy-modal .alch-tab[data-pane="pot"]');
+            if (tp) tp.classList.add('on');
+            const pp = document.getElementById('alch-pane-pot');
+            if (pp) pp.classList.add('on');
+            alchPut(id);
+          } else if (act === 'sell') alchSell(id);
+          else if (act === 'shake') {
+            alchBarrage(['你被骗了', '你被骗了', '你被骗了', '假钞是假的', '猪猪币是真的', '神笑而不语', '三张练功券也敢当钱', '下次别信了'], 22);
+            showToast('你抖了抖那沓假钞，全屏都在提醒你：你被骗了', 3200);
+          }
+          else if (act === 'use') alchUse(id);
+        });
+      }
+      const hallIcon = document.getElementById('game-hall-icon');
+      if (hallIcon) hallIcon.addEventListener('click', () => setTimeout(alchUpdateHallCosts, 0));
+    }
+
+    // ---------- 恢复上次的一次性效果 ----------
+    (function alchRestore() {
+      try {
+        if (alchemyData.used.clown) alchApplyClown();
+        if (alchemyData.used.frame && !document.getElementById('alch-frame')) {
+          const board = document.getElementById('felt-board');
+          if (board) {
+            const f = document.createElement('div');
+            f.id = 'alch-frame';
+            f.style.right = '4%'; f.style.top = '6%'; f.style.transform = 'rotate(5deg)';
+            f.innerHTML = '<span class="fr-e">🖼️</span>欧巴亲笔<br>签名';
+            board.appendChild(f);
+          }
+        }
+        if (alchemyData.used.program) {
+          const tools = document.getElementById('quick-tools');
+          if (tools && !document.getElementById('alchemy-terminal-icon')) {
+            const el = document.createElement('div');
+            el.id = 'alchemy-terminal-icon'; el.className = 'game-hall-icon';
+            el.setAttribute('role', 'button'); el.title = '一个能跑的程序';
+            el.textContent = '💻';
+            el.addEventListener('click', () => showToast('运行中…… 0 errors, 0 warnings。神也想知道为什么。', 3200));
+            tools.appendChild(el);
+          }
+        }
+      } catch (e) {}
+      alchRenderBadge();
+      alchUpdateHallCosts();
+    })();
+    // ==================== 炼金系统结束 ====================
+
+</script>
 </body>
 </html>
